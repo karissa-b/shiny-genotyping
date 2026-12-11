@@ -9,7 +9,7 @@ library(ggfortify)
 theme_set(theme_linedraw())
 
 # read in the data
-files <- list.files("~/Downloads", pattern = "20250723AW degs2P6", full.names = TRUE)
+files <- list.files("~/Downloads/20260529 q96 v naglu tank 5 harv geno", full.names = TRUE)
 files
 
 # melt cureve deriviities
@@ -34,14 +34,37 @@ data.meltcurve <-
   dfs %>%
   left_join(temps)
 
+naglu.controls = c("A2", "A3", "A4")
 
 # plot out the genotyping results
 data.meltcurve %>%
-  ggplot(aes(x = Temperature, y = dF)) +
+  dplyr::filter(
+    Position %in% c(naglu.controls,  "B4")
+  ) %>%
+  ggplot(aes(x = Temperature, y = dF, colour = Position)) +
   geom_line(aes(group = Position)) +
-  scale_x_continuous(limits = c(78,90),
+  scale_x_continuous(limits = c(76,86),
                      breaks = seq(70,90))
-  scale_y_continuous(labels = comma, limits = c(0,80000))
+  facet_wrap(~Position)
+
+  data.meltcurve %>%
+    dplyr::filter(
+      Position %in% c("C5",  "D7", "D8", "D6")
+    ) %>%
+    ggplot(aes(x = Temperature, y = dF, colour = Position)) +
+    geom_line(aes(group = Position)) +
+    scale_x_continuous(limits = c(76,86),
+                       breaks = seq(70,90))
+  facet_wrap(~Position)
+
+
+
+data.meltcurve %>%
+  split(f = .$Position) %>%
+  lapply(function(x) {
+
+  })
+
 
 # define the hets and homs
 ## define mina dn maxs

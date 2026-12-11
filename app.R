@@ -37,61 +37,61 @@ ui <- fluidPage(
              # mut temp min
              numericInput(inputId = "mut_temp_min",
                           label = "Mutant peak min temp",
-                          value = 65,
-                          min = 60,
+                          value = 79,
+                          min = 0,
                           max = 100),
 
              # mut temp max
              numericInput(inputId = "mut_temp_max",
                           label = "Mutant peak max temp",
-                          value = 81.9,
-                          min = 70,
+                          value = 82,
+                          min = 0,
                           max = 100),
 
              # wt temp min
              numericInput(inputId = "wt_temp_min",
                           label = "wt peak min temp",
-                          value = 82.8,
-                          min = 71,
+                          value = 82.4,
+                          min = 0,
                           max = 100),
 
              # wt temp max
              numericInput(inputId = "wt_temp_max",
                           label = "wt peak max temp",
                           value = 84.5,
-                          min = 73,
+                          min = 0,
                           max = 100),
 
              # mut deriv min
              numericInput(inputId = "mut_deriv_min",
                           label = "Mutant peak min deriv",
-                          value = 27000,
+                          value = 20000,
                           min = 0,
-                          max = 10000),
+                          max = 1000000),
 
              # mut deriv max
              numericInput(inputId = "mut_deriv_max",
                           label = "Mutant peak max deriv",
-                          value = 11000,
+                          value = 100000,
                           min = 0,
-                          max = 50000),
+                          max = 1000000),
 
              # wt deriv min
              numericInput(inputId = "wt_deriv_min",
                           label = "wt peak min deriv",
-                          value = 40000,
+                          value = 20000,
                           min = 0,
-                          max = 10000),
+                          max = 1000000),
 
              # wt deriv max
              numericInput(inputId = "wt_deriv_max",
                           label = "wt peak max deriv",
-                          value = 13500,
+                          value = 100000,
                           min = 0,
-                          max = 50000)
+                          max = 1000000)
                ),
 
-             mainPanel(plotOutput("myPlot", width = "100%")))),
+             mainPanel(plotOutput("myPlot", width = "100%", height = "100%")))),
 
 
 # tabset call genotypes ---------------------------------------------------
@@ -190,11 +190,11 @@ server <- function(input, output, session) {
       # adjust the labels. and breaks as necessary
       scale_y_continuous(
         labels = comma,
-        breaks = seq(0, 50000, by = 2500)
+        breaks = seq(0, 100000, by = 2500)
         ) +
       scale_x_continuous(
-        limits = c(66, 76),
-        breaks = 66:76
+        limits = c(75, 85),
+        breaks = 75:85
         ) +
       # mut allele
       annotate(
@@ -250,7 +250,7 @@ server <- function(input, output, session) {
       dplyr::filter(deriv %>% between(mut_deriv_min, mut_deriv_max)) %>%
       dplyr::filter(temp %>% between(mut_temp_min, mut_temp_max)) %>%
       dplyr::filter(lag(deriv, 1) < deriv & lead(deriv, 1) < deriv) %>%
-      select(temp, deriv) %>%
+      dplyr::select(temp, deriv) %>%
       .$position %>% unique
 
     peak_wt_positions <-
@@ -259,8 +259,9 @@ server <- function(input, output, session) {
       dplyr::filter(deriv %>% between(wt_deriv_min, wt_deriv_max)) %>%
       dplyr::filter(temp %>% between(wt_temp_min , wt_temp_max)) %>%
       dplyr::filter(lag(deriv, 1) < deriv & lead(deriv, 1) < deriv) %>%
-      select(temp, deriv) %>%
+      dplyr::select(temp, deriv) %>%
       .$position %>% unique
+
 
     # make a genotype data frame
     genotypes <- tibble(
@@ -291,11 +292,11 @@ server <- function(input, output, session) {
       ) +
       scale_y_continuous(
         labels = comma,
-        breaks = seq(0, 50000, by = 2500)
+        breaks = seq(0, 100000, by = 2500)
       ) +
       scale_x_continuous(
-        limits = c(66, 76),
-        breaks = 66:76
+        limits = c(75, 85),
+        breaks = 75:85
       ) +
       scale_color_manual(
         values = c("darkgreen", "red", "darkred","grey50")
@@ -336,7 +337,7 @@ server <- function(input, output, session) {
         dplyr::filter(deriv %>% between(mut_deriv_min, mut_deriv_max)) %>%
         dplyr::filter(temp %>% between(mut_temp_min, mut_temp_max)) %>%
         dplyr::filter(lag(deriv, 1) < deriv & lead(deriv, 1) < deriv) %>%
-        select(temp, deriv) %>%
+        dplyr::select(temp, deriv) %>%
         .$position %>% unique
 
       peak_wt_positions <-
@@ -345,7 +346,7 @@ server <- function(input, output, session) {
         dplyr::filter(deriv %>% between(wt_deriv_min, wt_deriv_max)) %>%
         dplyr::filter(temp %>% between(wt_temp_min , wt_temp_max)) %>%
         dplyr::filter(lag(deriv, 1) < deriv & lead(deriv, 1) < deriv) %>%
-        select(temp, deriv) %>%
+        dplyr::select(temp, deriv) %>%
         .$position %>% unique
 
       # make a genotype data frame
